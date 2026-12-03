@@ -11,19 +11,43 @@ const doubled = [...items, ...items]
 function MarqueeItem({ text }) {
   return (
     <div className="flex items-center gap-6 mx-4 group cursor-default">
-      <span className="text-[#F5F5F5]/30 group-hover:text-[#C0001A] font-medium text-xs tracking-[0.2em] uppercase transition-colors duration-300 whitespace-nowrap">
+      <span
+        className="font-medium text-xs tracking-[0.2em] uppercase transition-colors duration-300 whitespace-nowrap"
+        style={{ color: 'var(--text-60)' }}
+        onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
+        onMouseLeave={e => e.currentTarget.style.color = 'var(--text-60)'}
+      >
         {text}
       </span>
-      <span className="w-1 h-1 rounded-full bg-[#5E0006] group-hover:bg-[#C0001A] transition-colors duration-300" />
+      <span
+        className="w-1 h-1 rounded-full transition-colors duration-300"
+        style={{ background: 'var(--surface-border-hover)' }}
+      />
     </div>
   )
 }
 
 function Marquee() {
   return (
-    <div className="relative py-4 bg-[#0D0D0D] overflow-hidden border-y border-[#5E0006]/20">
-      <div className="absolute left-0 top-0 bottom-0 w-32 z-10 pointer-events-none" style={{ background: 'linear-gradient(90deg, #0D0D0D, transparent)' }} />
-      <div className="absolute right-0 top-0 bottom-0 w-32 z-10 pointer-events-none" style={{ background: 'linear-gradient(-90deg, #0D0D0D, transparent)' }} />
+    <div
+      className="relative py-4 overflow-hidden border-y"
+      style={{
+        borderColor: 'var(--surface-border)',
+        background: 'var(--surface)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      }}
+    >
+      {/* Fade gauche */}
+      <div
+        className="absolute left-0 top-0 bottom-0 w-32 z-10 pointer-events-none"
+        style={{ background: 'linear-gradient(90deg, var(--marquee-fade), transparent)' }}
+      />
+      {/* Fade droite */}
+      <div
+        className="absolute right-0 top-0 bottom-0 w-32 z-10 pointer-events-none"
+        style={{ background: 'linear-gradient(-90deg, var(--marquee-fade), transparent)' }}
+      />
 
       <motion.div
         animate={{ x: ['0%', '-50%'] }}

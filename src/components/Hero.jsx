@@ -1,190 +1,218 @@
-import { motion, useAnimationFrame } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { useState, useEffect, useRef } from 'react'
-import AnimatedFrame from './AnimatedFrame'
+import { Link } from 'react-router-dom'
+import { FaGithub, FaLinkedin, FaFacebook, FaWhatsapp } from 'react-icons/fa'
+import { FiArrowUpRight } from 'react-icons/fi'
+import { useTheme } from '../context/ThemeContext'
+import ContourLights from './ContourLights'
+import HeroOrbit from './HeroOrbit'
 
-const GITHUB_URL = 'https://github.com/LisetteDEV'
-
-const floatingCards = [
-  { label:'Clean code', position: 'top-[15%] right-[0%]', delay: 0 },
-  { label: 'SEO', position: 'top-[50%] right-[-4%]', delay: 0.5 },
-  { label: 'Design pro', position: 'bottom-[15%] right-[2%]', delay: 1 },
+const socials = [
+  { icon: FaGithub,   href: 'https://github.com/LisetteDEV',                        label: 'GitHub'   },
+  { icon: FaLinkedin, href: 'https://www.linkedin.com/in/lisette-obognon-04a468332', label: 'LinkedIn' },
+  { icon: FaFacebook, href: 'https://www.facebook.com/gwladys.akpo.18',              label: 'Facebook' },
+  { icon: FaWhatsapp, href: 'https://wa.me/2290154306699',                           label: 'WhatsApp' },
 ]
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: 'easeOut' },
+  initial:    { opacity: 0, y: 24 },
+  animate:    { opacity: 1, y: 0  },
+  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
 })
-
-function TypeWriter({ text, delay = 0 }) {
-  const [displayed, setDisplayed] = useState('')
-  const [started, setStarted] = useState(false)
-
-  useEffect(() => {
-    const startTimer = setTimeout(() => setStarted(true), delay * 1000)
-    return () => clearTimeout(startTimer)
-  }, [delay])
-
-  useEffect(() => {
-    if (!started) return
-    if (displayed.length >= text.length) return
-    const timer = setTimeout(() => {
-      setDisplayed(text.slice(0, displayed.length + 1))
-    }, 250)
-    return () => clearTimeout(timer)
-  }, [started, displayed, text])
-
-  return (
-    <span>
-      {displayed}
-      {displayed.length < text.length && started && (
-        <span className="inline-block w-0.5 h-8 bg-[#C0001A] ml-1 animate-pulse" />
-      )}
-    </span>
-  )
-}
-
-function DevAdvancedReveal({ text, delay = 0 }) {
-  const [displayed, setDisplayed] = useState('')
-  const [started, setStarted] = useState(false)
-  const [isCompleted, setIsCompleted] = useState(false)
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setStarted(true)
-    }, delay * 1000)
-    return () => clearTimeout(timer)
-  }, [delay])
-
-  useEffect(() => {
-    if (!started || !text) return
-    
-    const strText = String(text)
-    const chars = '!<>-_\\/[]{}—=+*^?#________'
-    let iteration = 0
-    
-    const interval = setInterval(() => {
-      setDisplayed(() => 
-        strText.split('').map((char, index) => {
-          if (index < Math.floor(iteration)) return strText[index]
-          if (index < Math.floor(iteration) + 4) {
-            return char === ' ' ? ' ' : chars[Math.floor(Math.random() * chars.length)]
-          }
-          return ''
-        }).join('')
-      )
-      
-      if (iteration >= strText.length) {
-        clearInterval(interval)
-        setDisplayed(strText)
-        setIsCompleted(true)
-      }
-      iteration += 0.8
-    }, 30)
-
-    return () => clearInterval(interval)
-  }, [started, text])
-
-  return (
-    <span className="relative block w-full">
-      <span className="invisible opacity-0 pointer-events-none">
-        {text}
-      </span>
-      <span className="absolute top-0 left-0 w-full h-full">
-        {displayed}
-        {!isCompleted && started && (
-           <span className="inline-block w-[3px] h-[0.9em] bg-[#C0001A] ml-1 align-baseline animate-pulse" />
-        )}
-      </span>
-    </span>
-  )
-}
-
-function RotatingBorder() {
-  const ref = useRef(null)
-  useAnimationFrame((t) => {
-    if (ref.current) {
-      ref.current.style.transform = `rotate(${t * 0.04}deg)`
-    }
-  })
-
-  return (
-    <div ref={ref} className="absolute inset-[-8px] rounded-2xl border-2 border-transparent" style={{
-      background: 'linear-gradient(#0D0D0D, #0D0D0D) padding-box, conic-gradient(from 0deg, #C0001A, #5E0006, #0D0D0D, #C0001A) border-box',
-      borderRadius: '18px',
-    }} />
-  )
-}
 
 function Hero() {
   const { t } = useTranslation()
+  const { isDark } = useTheme()
 
   return (
-    <section id="accueil" className="relative min-h-screen bg-[#0D0D0D] flex items-center overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(94,0,6,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(94,0,6,0.07)_1px,transparent_1px)] bg-[size:60px_60px]" />
-      <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#5E0006]/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="relative max-w-6xl mx-auto px-6 py-32 w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+    <section
+      id="accueil"
+      className="relative min-h-[calc(100vh-54px)] flex flex-col justify-end overflow-hidden pt-24 lg:pt-12"
+    >
+      {/* Grille architecturale subtile avec fondu périphérique */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(192,0,26,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(192,0,26,0.045) 1px, transparent 1px)',
+          backgroundSize: '60px 60px',
+          maskImage: 'radial-gradient(ellipse 80% 75% at 50% 45%, black 25%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 75% at 50% 45%, black 25%, transparent 100%)',
+        }}
+      />
 
-        <div className="flex flex-col gap-6">
-          <motion.p {...fadeUp(0.1)} className="text-[#C0001A] text-sm font-medium tracking-widest uppercase">
-            {t('hero.greeting')}
-          </motion.p>
+      {/* Halo studio doux derrière le portrait */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: isDark
+            ? 'radial-gradient(ellipse 46% 65% at 50% 58%, rgba(255,255,255,0.085) 0%, rgba(192,0,26,0.05) 42%, transparent 74%)'
+            : 'radial-gradient(ellipse 46% 65% at 50% 58%, rgba(0,0,0,0.055) 0%, rgba(192,0,26,0.035) 42%, transparent 74%)',
+        }}
+      />
 
-          <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 0.2 }} className="text-5xl md:text-6xl font-bold text-[#F5F5F5] leading-tight">
-            <TypeWriter text="Lisette " delay={0.3} />
-            <span className="text-[#C0001A]">
-              <TypeWriter text="OBOGNON" delay={2} />
-            </span>
-          </motion.h1>
+      {/* Contenu principal en 3 colonnes resserrées autour du portrait */}
+      <div className="relative z-10 max-w-6xl mx-auto px-6 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center">
 
-          <motion.h2 {...fadeUp(0.3)} className="text-xl md:text-2xl text-[#F5F5F5]/60 font-light">
-            <DevAdvancedReveal text={t('hero.title')} delay={2.5} />
-          </motion.h2>
+        {/* ── Colonne gauche : Accroche + CTA (rapprochée du portrait) ── */}
+        <div className="relative z-20 lg:col-span-4 lg:self-center flex flex-col items-start text-left gap-4 lg:pr-4 lg:pb-8">
+          <div className="flex flex-col items-start gap-4 w-full max-w-sm lg:ml-auto">
+            <motion.div {...fadeUp(0.05)} className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: 'var(--accent)' }} />
+              <span
+                className="text-xs font-semibold tracking-[0.2em] uppercase"
+                style={{ color: 'var(--accent)' }}
+              >
+                {t('hero.greeting')}
+              </span>
+            </motion.div>
 
-          <motion.p {...fadeUp(0.4)} className="text-[#F5F5F5]/50 text-base leading-relaxed max-w-md">
-            <DevAdvancedReveal text={t('hero.description')} delay={3.5} />
-          </motion.p>
+            <motion.h1
+              {...fadeUp(0.12)}
+              className="text-4xl sm:text-5xl xl:text-[3.25rem] font-extrabold leading-[1.06] tracking-tight"
+              style={{ color: 'var(--text)' }}
+            >
+              Lisette{' '}
+              <span className="block" style={{ color: 'var(--accent)' }}>
+                OBOGNON
+              </span>
+            </motion.h1>
 
-          <motion.div {...fadeUp(0.5)} className="flex flex-wrap gap-4 mt-2">
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="bg-[#C0001A] hover:bg-[#FF1F3A] text-white px-6 py-3 rounded-md font-medium transition-colors duration-200">
-              {t('hero.cta_primary')}
-            </a>
-            <a href="#contact" className="border border-[#5E0006] hover:border-[#C0001A] text-[#F5F5F5] hover:text-[#C0001A] px-6 py-3 rounded-md font-medium transition-all duration-200">
-              {t('hero.cta_secondary')}
-            </a>
-          </motion.div>
+            <motion.h2
+              {...fadeUp(0.18)}
+              className="text-base sm:text-lg font-medium"
+              style={{ color: 'var(--text)' }}
+            >
+              {t('hero.title')}
+            </motion.h2>
+
+            <motion.p
+              {...fadeUp(0.24)}
+              className="text-sm leading-relaxed"
+              style={{ color: 'var(--text-60)' }}
+            >
+              {t('hero.description')}
+            </motion.p>
+
+            <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-all duration-200 shadow-lg"
+                style={{
+                  background: 'var(--accent)',
+                  boxShadow: '0 8px 24px rgba(192,0,26,0.25)',
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-hover)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'var(--accent)'}
+              >
+                {t('hero.cta_primary')}
+                <FiArrowUpRight className="text-base" />
+              </Link>
+
+              <Link
+                to="/projets"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold glass-card transition-all duration-200"
+                style={{ color: 'var(--text)' }}
+                onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
+                onMouseLeave={e => e.currentTarget.style.color = 'var(--text)'}
+              >
+                {t('hero.cta_secondary')}
+              </Link>
+            </motion.div>
+          </div>
         </div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.3 }} className="relative flex justify-center items-center">
-          <div className="relative w-80 h-80 md:w-96 md:h-[500px]">
-            <RotatingBorder />
-            <AnimatedFrame borderRadius={16} />
-            <div className="relative w-full h-full rounded-2xl overflow-hidden bg-[#161616] ring-2 ring-[#C0001A]/60">
-              <img src="about.jpeg" alt="Lisette Obognon — Développeuse web fullstack" className="w-full h-full object-cover object-top" width="384" height="500" fetchpriority="high"   />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D]/60 via-transparent to-transparent" />
-            </div>
-          </div>
+        {/* ── Colonne centrale : Portrait hero.png grand format ancré en bas ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          animate={{ opacity: 1, y: 0  }}
+          transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-4 relative z-10 flex justify-center items-end self-end overflow-visible"
+        >
+          <div className="relative flex justify-center items-end overflow-visible">
+            <ContourLights imageSrc="/hero.png" isDark={isDark} />
 
-          {floatingCards.map((card, i) => (
-  <motion.div
-    key={card.label}
-    initial={{ opacity: 0, x: 20 }}
-    animate={{ opacity: 1, x: 0 }}
-    transition={{ delay: 0.8 + i * 0.15, duration: 0.5 }}
-    className={`absolute ${card.position} bg-[#161616] border border-[#5E0006]/40 rounded-xl px-4 py-2.5 flex items-center gap-2`}
-  >
-    <motion.div
-      animate={{ y: [0, -6, 0] }}
-      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: card.delay }}
-      className="flex items-center gap-2"
-    >
-      <span className="w-2 h-2 rounded-full bg-[#C0001A]" />
-      <span className="text-[#F5F5F5] text-sm font-medium">{card.label}</span>
-    </motion.div>
-  </motion.div>
-))}
+            <img
+              src="/hero.png"
+              alt="Lisette Obognon — Développeuse web fullstack"
+              className="relative z-10 h-[58vh] sm:h-[66vh] lg:h-[88vh] max-h-[840px] w-auto max-w-none object-contain object-bottom select-none pointer-events-none block"
+              style={{
+                filter: isDark
+                  ? 'drop-shadow(0 18px 42px rgba(0, 0, 0, 0.72))'
+                  : 'drop-shadow(0 18px 34px rgba(0, 0, 0, 0.14))',
+              }}
+              fetchPriority="high"
+            />
+
+            {/* Fondu doux à la base du buste vers la bande circulante */}
+            <div
+              aria-hidden="true"
+              className="absolute bottom-0 left-[-15%] right-[-15%] h-16 z-20 pointer-events-none"
+              style={{
+                background: 'linear-gradient(to top, var(--bg) 0%, transparent 100%)',
+              }}
+            />
+
+            {/* Indicateur de scroll centré en bas du portrait */}
+            <a
+              href="#services"
+              aria-label="Défiler vers le bas"
+              className="hidden sm:flex absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-6 h-10 rounded-full border-2 justify-center pt-1.5 transition-colors duration-200"
+              style={{
+                borderColor: 'var(--surface-border-hover)',
+                background: 'var(--nav-bg)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              <motion.span
+                animate={{ y: [0, 12, 0], opacity: [1, 0.35, 1] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-1.5 h-2 rounded-full block"
+                style={{ background: 'var(--accent)' }}
+              />
+            </a>
+          </div>
         </motion.div>
+
+        {/* ── Colonne droite : Cercle fixe & Réseaux sociaux alignés sur le même axe ── */}
+        <div className="relative z-20 lg:col-span-4 lg:self-stretch flex flex-col justify-center items-center lg:items-start pb-8 lg:pb-10 lg:pl-4 lg:pt-12">
+          <div className="flex flex-col items-center justify-between gap-8 w-full max-w-[300px] lg:mr-auto lg:h-full">
+            {/* Cercle fixe : Atouts & Chiffres clés */}
+            <motion.div {...fadeUp(0.2)} className="lg:my-auto">
+              <HeroOrbit />
+            </motion.div>
+
+            {/* Réseaux sociaux alignés sous le cercle */}
+            <motion.div
+              {...fadeUp(0.32)}
+              className="flex items-center justify-center gap-3.5"
+            >
+              {socials.map(s => {
+                const Icon = s.icon
+                return (
+                  <motion.a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    whileHover={{ y: -3, scale: 1.08 }}
+                    whileTap={{ scale: 0.94 }}
+                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full glass-card flex items-center justify-center transition-colors duration-200"
+                    style={{ color: 'var(--text)' }}
+                    onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
+                    onMouseLeave={e => e.currentTarget.style.color = 'var(--text)'}
+                  >
+                    <Icon className="text-lg sm:text-xl" />
+                  </motion.a>
+                )
+              })}
+            </motion.div>
+          </div>
+        </div>
+
       </div>
     </section>
   )
